@@ -1,0 +1,9 @@
+-r requirements.txt
+
+# Style gates
+flake8==7.5.0
+wemake-python-styleguide==1.9.1
+nbqa==1.10.0
+
+# Tests
+pytest==9.2.0

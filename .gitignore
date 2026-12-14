@@ -1,72 +1,38 @@
+# Environment
+.venv/
+venv/
+env/
+
 # Python
 __pycache__/
 *.py[cod]
-*$py.class
-*.so
-.Python
-
-# Virtual environments
-venv/
-env/
-ENV/
-.venv
-
-# Jupyter Notebook
-.ipynb_checkpoints/
-*.ipynb_checkpoints
-
-# Data files (keep folder structure, exclude datasets)
-/data/*.csv
-/data/*.dat
-/data/*.txt
-/data/*.parquet
-/data/CICIDS2017/*.csv
-/data/CICIDS2017/*.pcap
-/data/X_train.csv
-/data/X_test.csv
-/data/y_train.csv
-/data/y_test.csv
-!data/README.md
-!data/.gitkeep
-
-# Model files (too large for git)
-/models/*.h5
-/models/*.pkl
-/models/*.joblib
-/models/*.pt
-/models/*.pth
-!models/.gitkeep
-
-# Output files
-/outputs/*.png
-/outputs/*.jpg
-/outputs/*.pdf
-/outputs/*.html
-!outputs/README.md
-!outputs/.gitkeep
-
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-*.swn
-
-# OS
-.DS_Store
-Thumbs.db
-desktop.ini
-
-# Distribution / packaging
-build/
-dist/
 *.egg-info/
-
-# Test coverage
+.pytest_cache/
 .coverage
 htmlcov/
 
-# Helper scripts (project-specific)
-add_kaggle_download.py
-update_kaggle_download.py
-clean_notebooks.py
+# Notebooks
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# Data (large, downloaded)
+data/*
+!data/.gitkeep
+!data/README.md
+!data/MANIFEST.sha256
+
+# Intermediates
+*.feather
+*.parquet
+*.pkl
+*.joblib
+
+# OS and editors
+.DS_Store
+.vscode/
+.idea/
+*.swp
+
+# Build
+build/
+dist/
