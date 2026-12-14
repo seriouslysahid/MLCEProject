@@ -3,7 +3,8 @@
 [![ci](https://github.com/seriouslysahid/MLCEProject/actions/workflows/ci.yml/badge.svg)](https://github.com/seriouslysahid/MLCEProject/actions/workflows/ci.yml)
 [![python](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/)
 [![style](https://img.shields.io/badge/style-wemake--python--styleguide-000000.svg)](https://github.com/wemake-services/wemake-python-styleguide)
-[![status](https://img.shields.io/badge/status-results%20pending-orange.svg)](#results)
+[![status](https://img.shields.io/badge/status-results%20complete-brightgreen.svg)](#results)
+[![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 A machine learning study of network intrusion detection on CIC-IDS2017.
 
@@ -29,8 +30,8 @@ not trusted.
 | S5 | Evaluation and KPIs | done |
 | S6 | Generalisation study | done |
 | S7 | Report notebook | done |
-| S8 | Documentation | next |
-| S9 | Verification and release | pending |
+| S8 | Documentation | done |
+| S9 | Verification and release | next |
 
 ## Dataset
 
@@ -155,6 +156,18 @@ make pipeline   # audit, splits, 23 model runs, metrics and figures
 make check      # style gates and tests
 ```
 
+## Documentation
+
+| Document | Content |
+| --- | --- |
+| [`docs/PROTOCOL.md`](docs/PROTOCOL.md) | Frozen protocol: splits, models, KPI list, decision log |
+| [`docs/RESULTS.md`](docs/RESULTS.md) | Results, four findings, prior-work comparison, validity threats |
+| [`docs/KPIS.md`](docs/KPIS.md) | Every KPI with its definition, artefact and requirement |
+| [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md) | What the project does not cover and why |
+| [`PRESENTATION.md`](PRESENTATION.md) | Eleven-slide deck with speaker notes |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Setup, rules and the cell-addressed notebook workflow |
+| [`CITATION.cff`](CITATION.cff) | Citation metadata |
+
 ## Repository map
 
 ```
@@ -175,7 +188,7 @@ archive/         original course submission, unchanged except a redacted key
 - `flake8 --select=WPS,E999,E501` reports nothing on `src`, `scripts`, `tests`.
 - Cold end-to-end pipeline: 181 s idle, 280 s under load, for 2.1M rows, 23 fits and the full analysis.
 - `nbqa flake8` reports nothing on `notebooks`.
-- 40 unit tests, run in CI on every push.
+- 43 unit tests, run in CI on every push.
 - The report notebook is executed top to bottom by `make notebook`, and
   `scripts/nb.py validate` fails if execution counts are not increasing.
 - Notebooks are edited by cell through `scripts/nb.py`, so a one-cell change

@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Leakage-Aware Intrusion Detection on CIC-IDS2017"
+abstract: >-
+  A reproduction and re-evaluation of per-flow intrusion detection on the
+  corrected CIC-IDS2017 release, comparing random, group-atomic, temporal and
+  leave-one-family-out splits under a frozen metric list.
+authors:
+  - name: "MLCE Project contributors"
+version: 0.1.0
+date-released: 2026-12-14
+license: MIT
+repository-code: "https://github.com/seriouslysahid/MLCEProject"
+keywords:
+  - intrusion detection
+  - CIC-IDS2017
+  - leakage
+  - evaluation protocol
+  - scikit-learn
