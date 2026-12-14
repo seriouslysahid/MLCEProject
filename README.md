@@ -24,8 +24,8 @@ not trusted.
 | --- | --- | --- |
 | S1 | Repository, tooling, notebook editor, style gates | done |
 | S2 | Corrected dataset, hashing, audit | done |
-| S3 | Cleaning and leakage-safe splits | next |
-| S4 | Models | pending |
+| S3 | Cleaning and leakage-safe splits | done |
+| S4 | Models | next |
 | S5 | Evaluation and KPIs | pending |
 | S6 | Generalisation study | pending |
 | S7 | Report notebook | pending |
@@ -71,6 +71,23 @@ Headline metrics are F1 on the attack class and TPR at 1% FPR. Accuracy is
 reported only for comparability. A model wins only when the bootstrap 95%
 confidence interval of the difference excludes zero.
 
+### Split integrity
+
+Generated from `results/splits.json` by `scripts/build_splits.py`. Rows are
+2,097,671 after dropping 3,143 exact duplicates.
+
+| Split | Train rows | Test rows | Attack rate train / test | Shared conversations |
+| --- | --- | --- | --- | --- |
+| E1 | 1,468,369 | 629,302 | 20.7% / 20.7% | 141,743 |
+| E2 | 1,471,702 | 625,969 | 20.7% / 20.6% | 0 |
+| E3 | 1,190,531 | 907,140 | 15.0% / 28.1% | 115,238 |
+
+E1 shares 141,743 conversations across the cut. That is the optimism E2 removes,
+and it is far larger than the 3,143 duplicate rows would suggest. E3 cannot make
+conversations disjoint without breaking the calendar, so it measures
+forward-in-time behaviour instead, and its attack rate shifts from 15.0% to
+28.1% between the two halves of the week.
+
 ## Results
 
 Pending. Every table in this README will be generated from `results/*.json` by
@@ -87,6 +104,7 @@ cross-validation. That claim is the hypothesis under test, not a result.
 make setup      # Python 3.12 environment, pinned dependencies
 # place the corrected CSVs in data/cicids2017 (see data/README.md)
 make audit      # hash inputs, write results/audit.json
+make splits     # build E1-E4 and write results/splits.json
 make check      # style gates and tests
 ```
 
