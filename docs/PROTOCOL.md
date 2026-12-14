@@ -13,18 +13,31 @@ and withholds whole attack families from training?
 
 CIC-IDS2017, eight CSV files, 2,830,743 raw flows, 78 numeric features.
 
-Decision D2 (open): the loader is source-agnostic. The project records SHA256
-hashes of every input file in `data/MANIFEST.sha256` and writes the hash set
-into the run manifest. If the label-corrected release of Engelen et al. (2021)
-cannot be obtained and verified, the original snapshot is used and label noise
-is reported as a limitation. No result may mix the two releases.
+Decision D2 (accepted): the project uses the corrected release of Engelen,
+Rimmer and Joosen (WTMC 2021), available at
+`https://intrusion-detection.distrinet-research.be/WTMC2021/Dataset/dataset.zip`.
+
+| Fact | Value |
+| --- | --- |
+| Files | 5 daily CSVs, Monday to Friday |
+| Rows | 2,100,814 |
+| Columns | 84, including five-tuple, timestamp and label |
+| Raw labels | 25, including `X - Attempted` variants |
+| Exact duplicates | 3,143 (0.15%) |
+| Missing cells | 1,610 |
+| Infinite values | 0 |
+| Timestamp range | 2017-07-03 to 2017-07-07 |
+
+Every input file is hashed into `data/MANIFEST.sha256`. Attempted flows are
+relabelled BENIGN, following the authors' own evaluation. Results from the
+original Kaggle snapshot and from this release are never mixed.
 
 ## 3. Splits
 
 | ID | Split | Rule | What it measures |
 | --- | --- | --- | --- |
 | E1 | Random stratified 70/30 | `train_test_split(stratify=y, seed=42)` | Baseline; comparable to the original project and most papers. |
-| E2 | Group-atomic 70/30 | One conversation key never crosses the cut | How much performance came from near-duplicate flows. |
+| E2 | Group-atomic 70/30 | One conversation key (five-tuple) never crosses the cut | How much performance came from near-duplicate flows. |
 | E3 | Temporal | Monday to Wednesday train, Thursday to Friday test | Forward-in-time generalisation. |
 | E4 | Leave-one-family-out | One attack family absent from training, then tested on it | Unseen-attack generalisation. |
 
@@ -39,6 +52,7 @@ Heartbleed. Benign traffic is present in every training fold.
 | M1 | Logistic Regression | Scaled, balanced class weights. |
 | M2 | SGDClassifier, hinge loss | Linear SVM approximation that scales to 2.5M rows. |
 | M3 | PCA (20 components) + Logistic Regression | Dimensionality reduction baseline. |
+| M4 | Random Forest (200 trees) | Non-linear reference model. |
 
 All preprocessing is fitted inside a scikit-learn `Pipeline` on training rows
 only. Imputation, winsorisation bounds and scaling never see test rows.
@@ -103,9 +117,10 @@ only. Imputation, winsorisation bounds and scaling never see test rows.
 | ID | Decision | Status |
 | --- | --- | --- |
 | D1 | Logic lives in `src/nids`, notebook stays thin | accepted: WPS202 limits a notebook to 7 module members |
-| D2 | Dataset release (original vs corrected labels) | open |
-| D3 | Add RandomForest as a non-linear baseline | open |
+| D2 | Dataset release: corrected WTMC 2021 labels | accepted |
+| D3 | Add RandomForest as a non-linear baseline | accepted |
 | D4 | Fast-mode sample size 200000 rows | accepted |
+| D5 | Keep git history that contains the old Kaggle key | accepted; working copy redacted, key rotated outside the repo |
 
 ## 9. References
 

@@ -3,7 +3,7 @@ FLAKE8 ?= .venv/bin/flake8
 NBQA ?= .venv/bin/nbqa
 PYTEST ?= .venv/bin/pytest
 
-.PHONY: setup lint lint-py lint-nb test check nb-list clean
+.PHONY: setup lint lint-py lint-nb test check nb-list audit clean
 
 setup:
 	uv venv -p 3.12 .venv
@@ -25,6 +25,9 @@ check: lint test
 
 nb-list:
 	$(PYTHON) scripts/nb.py notebooks/nids_report.ipynb list
+
+audit:
+	$(PYTHON) scripts/data_audit.py data/cicids2017
 
 clean:
 	rm -rf .pytest_cache **/__pycache__

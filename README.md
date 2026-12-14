@@ -1,159 +1,145 @@
-# Network Intrusion Detection System (NIDS)
+# Leakage-Aware Intrusion Detection on CIC-IDS2017
 
-![Python Version](https://img.shields.io/badge/python-3.8%2B-blue)
-![License](https://img.shields.io/badge/license-MIT-green)
-![Status](https://img.shields.io/badge/status-Production%20Ready-brightgreen)
-![ML Framework](https://img.shields.io/badge/framework-Scikit--Learn-orange)
+[![ci](https://github.com/seriouslysahid/MLCEProject/actions/workflows/ci.yml/badge.svg)](https://github.com/seriouslysahid/MLCEProject/actions/workflows/ci.yml)
+[![python](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/)
+[![style](https://img.shields.io/badge/style-wemake--python--styleguide-000000.svg)](https://github.com/wemake-services/wemake-python-styleguide)
+[![status](https://img.shields.io/badge/status-results%20pending-orange.svg)](#results)
 
-## Executive Summary
-In an era of escalating cyber threats, traditional signature-based security measures are insufficient against sophisticated, zero-day attacks. This project delivers an enterprise-grade **Network Intrusion Detection System (NIDS)** leveraging advanced Machine Learning algorithms to identify malicious network traffic with high precision.
+A machine learning study of network intrusion detection on CIC-IDS2017.
 
-By analyzing over **2.5 million network flows** from the CIC-IDS2017 dataset, our solution achieves a **96.27% detection accuracy** using a Linear Support Vector Classifier (SVC), providing a robust, scalable, and real-time defense mechanism for modern network infrastructures.
+**Research question.** Per-flow classifiers report about 95% accuracy on
+CIC-IDS2017. How much of that survives evaluation that removes duplicate
+leakage, respects the order of the capture days, and withholds whole attack
+families from training?
 
----
-
-## Table of Contents
-1.  [System Architecture](#system-architecture)
-2.  [Key Features](#key-features)
-3.  [Technologies Used](#technologies-used)
-4.  [Performance Benchmarks](#performance-benchmarks)
-5.  [Business Impact](#business-impact)
-6.  [Installation & Usage](#installation--usage)
-7.  [Future Roadmap](#future-roadmap)
+This repository is a rebuild of a third-year course project. The original
+notebook is preserved in `archive/` with its defects listed; it is not used and
+not trusted.
 
 ---
 
-## System Architecture
+## Status
 
-The following diagram illustrates the end-to-end data processing and model training pipeline:
+| Phase | Scope | State |
+| --- | --- | --- |
+| S1 | Repository, tooling, notebook editor, style gates | done |
+| S2 | Corrected dataset, hashing, audit | done |
+| S3 | Cleaning and leakage-safe splits | next |
+| S4 | Models | pending |
+| S5 | Evaluation and KPIs | pending |
+| S6 | Generalisation study | pending |
+| S7 | Report notebook | pending |
+| S8 | Documentation | pending |
+| S9 | Verification and release | pending |
 
-```mermaid
-graph TD
-    A[Raw Network Traffic<br>(CIC-IDS2017)] --> B{Data Ingestion};
-    B --> C[Preprocessing Engine];
-    C --> D[Data Cleaning<br>(Imputation & Outlier Removal)];
-    D --> E[Feature Engineering<br>(Scaling & Selection)];
-    E --> F{Model Training};
-    F --> G[Logistic Regression];
-    F --> H[Linear SVC];
-    F --> I[PCA + LogReg];
-    G --> J[Evaluation Module];
-    H --> J;
-    I --> J;
-    J --> K[Performance Metrics<br>(F1, ROC-AUC, Calibration)];
-    K --> L[Deployment Ready Model];
+## Dataset
+
+Corrected CIC-IDS2017 release of Engelen, Rimmer and Joosen (WTMC 2021), which
+fixes flow construction, feature extraction and ground-truth labels.
+
+| Fact | Value |
+| --- | --- |
+| Files | 5 daily CSVs |
+| Rows | 2,100,814 |
+| Columns | 84, with five-tuple, timestamp and label |
+| Raw labels | 25, including `X - Attempted` |
+| Exact duplicates | 3,143 (0.15%) |
+| Missing cells | 1,610 |
+| Infinite values | 0 |
+| Timestamp range | 2017-07-03 to 2017-07-07 |
+
+Attempted flows are treated as benign, following the authors' evaluation.
+Every input file is hashed in `data/MANIFEST.sha256`. See `data/README.md` for
+acquisition and `results/audit.json` for the generated audit.
+
+## Protocol
+
+Four splits, four models, one frozen metric list. Full detail and the decision
+log live in [`docs/PROTOCOL.md`](docs/PROTOCOL.md).
+
+| Split | Rule | Question |
+| --- | --- | --- |
+| E1 | Random stratified 70/30 | Baseline, comparable with prior work |
+| E2 | Group-atomic by five-tuple | How much came from near-duplicate flows? |
+| E3 | Monday-Wednesday train, Thursday-Friday test | Does it hold forward in time? |
+| E4 | Leave-one-family-out | Does it detect families never seen in training? |
+
+Models: Dummy, Logistic Regression, SGD hinge classifier, PCA + Logistic
+Regression, Random Forest.
+
+Headline metrics are F1 on the attack class and TPR at 1% FPR. Accuracy is
+reported only for comparability. A model wins only when the bootstrap 95%
+confidence interval of the difference excludes zero.
+
+## Results
+
+Pending. Every table in this README will be generated from `results/*.json` by
+`scripts/render_tables.py`, and a test will fail if a hand-edited number drifts
+from the stored results. No result is claimed before it is measured.
+
+The archived notebook claimed 96.27% accuracy for a "Linear SVC" that was in
+fact an `SGDClassifier`, with preprocessing leakage and a crashed
+cross-validation. That claim is the hypothesis under test, not a result.
+
+## Reproduce
+
+```bash
+make setup      # Python 3.12 environment, pinned dependencies
+# place the corrected CSVs in data/cicids2017 (see data/README.md)
+make audit      # hash inputs, write results/audit.json
+make check      # style gates and tests
 ```
 
----
+## Repository map
 
-## Key Features
--   **Anomaly Detection**: Capable of identifying 14 distinct types of network attacks, including DoS, DDoS, Botnets, and Port Scans.
--   **High Scalability**: Optimized to process millions of records efficiently using sparse matrix operations and stochastic gradient descent.
--   **Robust Preprocessing**: Includes advanced outlier handling (Winsorization) and stratified sampling to ensure model stability.
--   **Explainable AI**: Provides feature importance analysis to give security analysts insights into *why* traffic was flagged.
--   **Production Ready**: Includes calibration analysis to ensure predicted probabilities are reliable for risk scoring.
+```
+src/nids/        pipeline package (config, data, labels, audit, manifest)
+scripts/nb.py    cell-addressed notebook editor, no whole-file rewrites
+scripts/         data audit and report tooling
+notebooks/       nids_report.ipynb, the deliverable
+tests/           unit tests for labels, audit, manifest and the editor
+docs/PROTOCOL.md frozen protocol, KPI list, decision log
+data/            acquisition notes and SHA256 manifest (CSVs not committed)
+results/         generated JSON and tables
+figures/         generated figures
+archive/         original course submission, unchanged except a redacted key
+```
 
----
+## Engineering standards
 
-## Technologies Used
+- `flake8 --select=WPS,E999,E501` reports nothing on `src`, `scripts`, `tests`.
+- `nbqa flake8` reports nothing on `notebooks`.
+- 17 unit tests, run in CI on every push.
+- Notebooks are edited by cell through `scripts/nb.py`, so a one-cell change
+  produces a one-cell diff. Running the same edit twice produces zero diff.
+- Input files are hashed in `data/MANIFEST.sha256`. Run manifests with seeds,
+  package versions and split fingerprints arrive with the training pipeline.
 
-| Category | Technology | Purpose |
-| :--- | :--- | :--- |
-| **Language** | Python 3.8+ | Core programming language. |
-| **ML Library** | Scikit-Learn | Model implementation (SVC, LogReg, PCA). |
-| **Data Processing** | Pandas, NumPy | High-performance data manipulation. |
-| **Visualization** | Matplotlib, Seaborn | EDA and result visualization. |
-| **Data Source** | Kaggle API | Automated dataset retrieval. |
-| **Environment** | Jupyter / Colab | Interactive development and testing. |
+## Known limitations
 
----
+- Single-host evaluation; no distributed preprocessing.
+- Binary attack detection plus a family-level study, not 25-class prediction.
+- Calibration is measured, not optimised.
+- The corrected release changes the class distribution, so numbers are not
+  directly comparable to papers that used the original snapshot.
 
-## Performance Benchmarks
+## References
 
-We evaluated three models on a held-out test set of ~750,000 samples.
+1. Sharafaldin, Lashkari, Ghorbani. *Toward Generating a New Intrusion Detection
+   Dataset and Intrusion Traffic Characterization.* ICISSP 2018.
+   doi:10.5220/0006639801080116
+2. Engelen, Rimmer, Joosen. *Troubleshooting an Intrusion Detection Dataset: the
+   CICIDS2017 Case Study.* IEEE SPW 2021. doi:10.1109/SPW53761.2021.00009
+3. Pietikäinen. *flowlint: Auditing network intrusion detection datasets from the
+   feature table alone.* arXiv:2612.12931
+4. Iqbal. *Leakage-free evaluation of residual graph convolutional networks for
+   network intrusion detection.* arXiv:2611.04660
+5. Moczkodan, Ragab. *Do Transformers Actually Help Intrusion Detection?*
+   arXiv:2606.11098
+6. Zaro. *Adversarial Robustness Is Not Zero-Day Generalization.*
+   arXiv:2611.00713
 
-| Model | Accuracy | F1-Score (Weighted) | Training Time | Inference Speed |
-| :--- | :--- | :--- | :--- | :--- |
-| **Linear SVC** | **96.27%** | **0.96** | **~2 min** | **< 1ms / sample** |
-| Logistic Regression | 90.99% | 0.91 | ~9 min | < 1ms / sample |
-| PCA + LogReg | 90.21% | 0.90 | ~4 min | < 1ms / sample |
+## Contact
 
-> **Insight**: The Linear SVC not only offers the highest accuracy but is also the fastest to train, making it the optimal choice for dynamic environments requiring frequent model updates.
-
----
-
-## Business Impact
-Implementing this NIDS solution offers tangible business value:
-1.  **Risk Reduction**: Proactively blocks unknown threats that bypass traditional firewalls, preventing potential data breaches.
-2.  **Operational Efficiency**: Automates the initial triage of network alerts, allowing security analysts to focus on high-priority incidents.
-3.  **Compliance**: Assists in meeting regulatory requirements (GDPR, HIPAA, PCI-DSS) for network monitoring and security logging.
-4.  **Cost Savings**: Reduces the financial impact of downtime and incident response associated with successful cyberattacks.
-
----
-
-## Installation & Usage
-
-### Prerequisites
--   Python 3.8 or higher
--   pip package manager
-
-### Setup
-1.  **Clone the Repository**:
-    ```bash
-    git clone https://github.com/your-org/mlce-nids.git
-    cd mlce-nids
-    ```
-
-2.  **Install Dependencies**:
-    ```bash
-    pip install -r requirements.txt
-    # Or manually: pip install numpy pandas matplotlib seaborn scikit-learn kagglehub
-    ```
-
-3.  **Run the Workflow**:
-    Launch the Jupyter Notebook to execute the pipeline:
-    # MLCEProject
-
-    This repository contains a compact machine learning pipeline and an example Jupyter notebook for exploring, training, and evaluating models on tabular/network datasets. The project aims for reproducible experiments, clear structure, and an easy quick start.
-
-    **Overview**
-    - **Purpose**: Reproducible example pipeline for data preprocessing, model training, and evaluation.
-    - **Audience**: data scientists, ML engineers, and students who want a simple but complete ML workflow to extend.
-
-    **Repository Structure**
-    - `data/`: raw and processed datasets (place datasets here).
-    - `notebooks/`: interactive analysis and pipeline runner (`notebook.ipynb`).
-    - `outputs/`: generated artifacts (models, figures, logs).
-    - `requirements.txt`: Python dependencies for this project.
-    - `README.md`: this file.
-
-    **Quick Start**
-    - **Requirements**: Python 3.8+ and `pip`.
-    - **Install dependencies** (PowerShell):
-    ```pwsh
-    python -m pip install --upgrade pip
-    pip install -r requirements.txt
-    ```
-    - **Run the example notebook** (PowerShell):
-    ```pwsh
-    # from repository root
-    jupyter notebook notebooks/notebook.ipynb
-    ```
-
-    The notebook demonstrates dataset loading from `data/`, preprocessing, training, evaluation, and saving results to `outputs/`.
-
-    **Usage Notes**
-    - Add datasets to `data/` or update the notebook to download them automatically.
-    - Run notebook cells in order to reproduce the end-to-end pipeline.
-
-    **Contributing**
-    - Open an issue to discuss changes or fixes.
-    - Submit a pull request and update `requirements.txt` for any new dependencies.
-
-    **License**
-    - See the `LICENSE` file in the repository (if absent, indicate desired license before using).
-
-    **Contact**
-    - Maintainer: repository owner (see GitHub repo for contact information).
-
-    If you'd like, I can add a `CONTRIBUTING.md`, improve the notebook usage section, or scaffold a `LICENSE` file — tell me which you prefer next.
+Course project, maintained by the repository owner. Issues and pull requests are
+welcome; please run `make check` before submitting.
