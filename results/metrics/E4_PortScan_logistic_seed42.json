@@ -10,7 +10,7 @@
     "fnr": 0.9984417314374399,
     "fp_per_10k": 0.0,
     "fpr": 0.0,
-    "mcc": 0.0,
+    "mcc": null,
     "pr_auc": null,
     "precision": 1.0,
     "recall": 0.0015582685625600845,

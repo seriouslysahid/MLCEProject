@@ -4,7 +4,7 @@ import argparse
 import logging
 import sys
 
-from nids import audit, dataset, evaluation, figures, models, runner
+from nids import analysis, audit, dataset, evaluation, figures, models, runner
 from nids import split_builder
 from nids.config import DATA_DIR, PREDICTIONS_DIR, RUNS_DIR
 
@@ -30,6 +30,7 @@ def main() -> int:
     )
     records += runner.run_leave_out(parts, models.FOLD_MODELS, SEEDS)
     figures.draw_all(evaluation.evaluate_all())
+    analysis.report()
     LOGGER.info('finished %s runs', len(records))
     return 0
 

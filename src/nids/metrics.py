@@ -67,15 +67,18 @@ def bootstrap_f1(
 
 
 def _quality(target: np.ndarray, predicted: np.ndarray) -> dict:
-    return {
+    summary = {
         'accuracy': float(skm.accuracy_score(target, predicted)),
         'precision': float(
             skm.precision_score(target, predicted, zero_division=0),
         ),
         'recall': float(skm.recall_score(target, predicted, zero_division=0)),
         'f1': float(skm.f1_score(target, predicted, zero_division=0)),
-        'mcc': float(skm.matthews_corrcoef(target, predicted)),
+        'mcc': None,
     }
+    if np.unique(target).size >= MIN_CLASSES:
+        summary['mcc'] = float(skm.matthews_corrcoef(target, predicted))
+    return summary
 
 
 def _ranking(target: np.ndarray, scores: np.ndarray) -> dict:

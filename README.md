@@ -27,8 +27,8 @@ not trusted.
 | S3 | Cleaning and leakage-safe splits | done |
 | S4 | Models | done |
 | S5 | Evaluation and KPIs | done |
-| S6 | Generalisation study | next |
-| S7 | Report notebook | pending |
+| S6 | Generalisation study | done |
+| S7 | Report notebook | next |
 | S8 | Documentation | pending |
 | S9 | Verification and release | pending |
 
@@ -89,6 +89,9 @@ forward-in-time behaviour instead, and its attack rate shifts from 15.0% to
 28.1% between the two halves of the week.
 
 ## Results
+
+The full analysis, including delta tables and the discussion of prior work, is in
+[`docs/RESULTS.md`](docs/RESULTS.md).
 
 Seed 42, corrected release, 2,097,671 rows after deduplication. Every number
 below is read from `results/metrics/*.json`. `make pipeline` regenerates them
@@ -175,9 +178,9 @@ archive/         original course submission, unchanged except a redacted key
 ## Engineering standards
 
 - `flake8 --select=WPS,E999,E501` reports nothing on `src`, `scripts`, `tests`.
-- Cold end-to-end pipeline: 181 s idle, 280 s under load, for 2.1M rows and 23 fits.
+- Cold end-to-end pipeline: 181 s idle, 280 s under load, for 2.1M rows, 23 fits and the full analysis.
 - `nbqa flake8` reports nothing on `notebooks`.
-- 38 unit tests, run in CI on every push.
+- 40 unit tests, run in CI on every push.
 - Notebooks are edited by cell through `scripts/nb.py`, so a one-cell change
   produces a one-cell diff. Running the same edit twice produces zero diff.
 - Input files are hashed in `data/MANIFEST.sha256`. Run manifests with seeds,
