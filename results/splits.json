@@ -10,12 +10,12 @@
       "train_rows": 1468369
     },
     "E2": {
-      "fingerprint": "5d787c4409321f9e5eb0e4a3a837ec3bab7fe69b312d705f27f65058805b9098",
+      "fingerprint": "eba38a543ad8b3c1406a67a5826385ee3c3bd204019ffba167f2bbfa590bd6cb",
       "group_overlap": 0,
-      "test_attack_rate": 0.20579293862795123,
-      "test_rows": 625969,
-      "train_attack_rate": 0.20734972161483778,
-      "train_rows": 1471702
+      "test_attack_rate": 0.2067194248959998,
+      "test_rows": 627643,
+      "train_attack_rate": 0.2069559219280177,
+      "train_rows": 1470028
     },
     "E3": {
       "fingerprint": "b61a9aff7a5aaba2c8aef994b7754b6e77454087c2a18dd0e4485b4ca83fe7f1",
@@ -27,26 +27,26 @@
     },
     "E4": {
       "Bot": {
-        "fingerprint": "99a38cf2d2c6ed52c721a9630a5479ed22498b94839088d4cfc2346a1287a253",
+        "fingerprint": "69324813e022ac92652ebd07b1858c69c6bd2b6f26c87145a42f180d443df574",
         "group_overlap": 7,
-        "test_attack_rate": 0.3343905754417762,
-        "test_rows": 2207,
+        "test_attack_rate": 1.0,
+        "test_rows": 738,
         "test_support": {
-          "Bot": 2207
+          "Bot": 738
         },
-        "train_attack_rate": 0.2067508675882764,
-        "train_rows": 2095464
+        "train_attack_rate": 0.20660602890030344,
+        "train_rows": 2096933
       },
       "BruteForce": {
-        "fingerprint": "9f36e96eb9419fbe96616b1b4bda6d4df3befa34dbe79d1056562881f810e97f",
-        "group_overlap": 89,
-        "test_attack_rate": 0.9972748135398738,
-        "test_rows": 6972,
+        "fingerprint": "5737ee56779f5c9df3434b8d0de58b1565a6e852c7546692193ae028ce199012",
+        "group_overlap": 108,
+        "test_attack_rate": 1.0,
+        "test_rows": 6953,
         "test_support": {
-          "BruteForce": 6972
+          "BruteForce": 6953
         },
-        "train_attack_rate": 0.2042493921889282,
-        "train_rows": 2090699
+        "train_attack_rate": 0.20424753601394355,
+        "train_rows": 2090718
       },
       "DDoS": {
         "fingerprint": "e2869d402d316b11c273437b752e15cd3a48750149a438625dd65154ac370e65",
@@ -60,15 +60,15 @@
         "train_rows": 2002548
       },
       "DoS": {
-        "fingerprint": "146e19b2345ed80173fb7bda60221e18679373e5cda98a381212d38c6197f2c2",
-        "group_overlap": 11603,
-        "test_attack_rate": 0.9674855816887447,
-        "test_rows": 177552,
+        "fingerprint": "081c39d64c1323a4322d7d2a61ac4f1f5e82bc1a546c93248ea0ea2b6cd29c95",
+        "group_overlap": 11713,
+        "test_attack_rate": 1.0,
+        "test_rows": 171779,
         "test_support": {
-          "DoS": 177552
+          "DoS": 171779
         },
-        "train_attack_rate": 0.13655299489250405,
-        "train_rows": 1920119
+        "train_attack_rate": 0.13614366745383438,
+        "train_rows": 1925892
       },
       "Heartbleed": {
         "fingerprint": "5fa3b6e2087d260c127b20fdb5bd376aef56896728653dad4dbc04b5c264adfc",
@@ -82,15 +82,15 @@
         "train_rows": 2097660
       },
       "Infiltration": {
-        "fingerprint": "cb4e60b260336912b886d6857e5aeada42be8071727d4d06497c199851471272",
-        "group_overlap": 0,
-        "test_attack_rate": 0.6666666666666666,
-        "test_rows": 48,
+        "fingerprint": "048c872f225176442380d0bde189b19213f30de69430c4506786f99cbb54fa5a",
+        "group_overlap": 1,
+        "test_attack_rate": 1.0,
+        "test_rows": 32,
         "test_support": {
-          "Infiltration": 48
+          "Infiltration": 32
         },
-        "train_attack_rate": 0.2068746385790011,
-        "train_rows": 2097623
+        "train_attack_rate": 0.20687306061719868,
+        "train_rows": 2097639
       },
       "PortScan": {
         "fingerprint": "9052099607ceadfc7c02c54ab031aeb9017a7686249d489fab10ce1b5a621b26",
@@ -104,15 +104,15 @@
         "train_rows": 1938520
       },
       "WebAttack": {
-        "fingerprint": "8df9fa5c7ceebe3a70f2612506a8bfb09ae024e58cb79c3922a5006cfc77c4de",
-        "group_overlap": 2000,
-        "test_attack_rate": 0.09241245136186771,
-        "test_rows": 2056,
+        "fingerprint": "fe87178f9f1f29bdf73ca9748450a3858c5453e73decf3fb0684976e9b9ec310",
+        "group_overlap": 190,
+        "test_attack_rate": 1.0,
+        "test_rows": 190,
         "test_support": {
-          "WebAttack": 2056
+          "WebAttack": 190
         },
-        "train_attack_rate": 0.2069974685235599,
-        "train_rows": 2095615
+        "train_attack_rate": 0.20681331559141655,
+        "train_rows": 2097481
       }
     }
   }

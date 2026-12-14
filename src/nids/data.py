@@ -3,6 +3,8 @@
 import pandas as pd
 from pandas.api.types import is_numeric_dtype
 
+SAMPLE_ROWS = 100
+
 
 def read_flows(paths: list[str]) -> pd.DataFrame:
     """Read every CSV with narrow dtypes and concatenate the days."""
@@ -27,7 +29,7 @@ def drop_exact_duplicates(frame: pd.DataFrame) -> tuple[pd.DataFrame, int]:
 
 
 def _dtypes(path: str) -> dict[str, str]:
-    header = pd.read_csv(path, nrows=0)
+    header = pd.read_csv(path, nrows=SAMPLE_ROWS)
     return {
         name: 'float32' if is_numeric_dtype(header[name]) else 'str'
         for name in header.columns

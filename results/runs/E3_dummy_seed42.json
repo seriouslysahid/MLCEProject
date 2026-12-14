@@ -1,0 +1,13 @@
+{
+  "accuracy": 0.6528198514011068,
+  "f1": 0.19592474488167666,
+  "model": "dummy",
+  "prediction_file": "E3_dummy_seed42.npz",
+  "protocol": "E3",
+  "roc_auc": 0.49994304958172264,
+  "score_hash": "d423d8d1b222bcc1a0a488a92e945e1604e34837749738a5e5386cf2b2f62903",
+  "seconds": 0.3,
+  "seed": 42,
+  "test_rows": 907140,
+  "train_rows": 1190531
+}

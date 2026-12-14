@@ -1,0 +1,13 @@
+{
+  "accuracy": 0.0013550135501355014,
+  "f1": 0.0027063599458728013,
+  "model": "logistic",
+  "prediction_file": "E4_Bot_logistic_seed42.npz",
+  "protocol": "E4",
+  "roc_auc": null,
+  "score_hash": "1e1e76feafce2f5e694e214fa6c339f87140d05ee2685da74c9a72800e756b4e",
+  "seconds": 4.8,
+  "seed": 42,
+  "test_rows": 738,
+  "train_rows": 1048466
+}

@@ -3,7 +3,7 @@ FLAKE8 ?= .venv/bin/flake8
 NBQA ?= .venv/bin/nbqa
 PYTEST ?= .venv/bin/pytest
 
-.PHONY: setup lint lint-py lint-nb test check nb-list audit splits clean
+.PHONY: setup lint lint-py lint-nb test check nb-list audit splits pipeline clean
 
 setup:
 	uv venv -p 3.12 .venv
@@ -31,6 +31,9 @@ audit:
 
 splits:
 	$(PYTHON) scripts/build_splits.py data/cicids2017
+
+pipeline:
+	$(PYTHON) scripts/run_pipeline.py data/cicids2017
 
 clean:
 	rm -rf .pytest_cache **/__pycache__

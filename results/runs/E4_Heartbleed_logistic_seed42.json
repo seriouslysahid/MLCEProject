@@ -1,0 +1,13 @@
+{
+  "accuracy": 1.0,
+  "f1": 1.0,
+  "model": "logistic",
+  "prediction_file": "E4_Heartbleed_logistic_seed42.npz",
+  "protocol": "E4",
+  "roc_auc": null,
+  "score_hash": "04e032d8957f8389983d031888ef3ec436f777410cb6644ebe0e8c5fede8f4b9",
+  "seconds": 4.8,
+  "seed": 42,
+  "test_rows": 11,
+  "train_rows": 1048830
+}

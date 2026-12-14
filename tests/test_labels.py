@@ -4,8 +4,10 @@ import pandas as pd
 
 from nids import labels
 
+BENIGN = 'BENIGN'
+
 LABELS = pd.Series([
-    'BENIGN',
+    BENIGN,
     'DoS Hulk',
     'DoS Hulk - Attempted',
     'Web Attack - XSS',
@@ -23,7 +25,7 @@ def test_binary_target() -> None:
 
 def test_families() -> None:
     families = [labels.attack_family(name) for name in LABELS]
-    assert families == ['BENIGN', 'DoS', 'DoS', 'WebAttack', 'Bot']
+    assert families == [BENIGN, 'DoS', BENIGN, 'WebAttack', BENIGN]
 
 
 def test_with_targets_adds_columns() -> None:

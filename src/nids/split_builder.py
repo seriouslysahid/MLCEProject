@@ -1,50 +1,11 @@
-"""Build the four evaluation splits and their audit report."""
+"""Describe the four evaluation splits."""
 
 import json
-import logging
-from pathlib import Path
 
 import numpy as np
-import pandas as pd
 
-from nids import clean, data, labels, split_report, splits
+from nids import dataset, labels, split_report, splits
 from nids.config import RESULTS_DIR
-
-LOGGER = logging.getLogger(__name__)
-
-
-def load_dataset(directory: str) -> pd.DataFrame:
-    """Read, deduplicate and label the CSV directory."""
-    candidates = Path(directory).glob('*.csv')
-    paths = sorted(str(path) for path in candidates)
-    frame = data.read_flows(paths)
-    frame = data.strip_names(frame)
-    frame, dropped = data.drop_exact_duplicates(
-        clean.replace_infinite(frame),
-    )
-    frame, constants = clean.drop_constant_columns(frame)
-    frame['attack'] = labels.to_binary(frame['Label']).to_numpy()
-    frame['family'] = frame['Label'].map(labels.attack_family).to_numpy()
-    LOGGER.info(
-        'dropped %s duplicates and %s constant columns',
-        dropped,
-        len(constants),
-    )
-    return frame
-
-
-def build_report(frame: pd.DataFrame) -> dict:
-    """Describe every split for one prepared frame."""
-    target = frame['attack'].to_numpy()
-    groups = splits.conversation_key(frame)
-    pairwise = _pairwise(frame, target, groups)
-    return {
-        'rows': int(frame.shape[0]),
-        'splits': {
-            **pairwise,
-            'E4': leave_out(frame, groups, target),
-        },
-    }
 
 
 def write_report(report: dict) -> None:
@@ -54,9 +15,28 @@ def write_report(report: dict) -> None:
     target.write_text('{0}\n'.format(payload), encoding='utf-8')
 
 
-def leave_out(frame: pd.DataFrame, groups, target) -> dict:
+def build_report(frame) -> dict:
+    """Prepare a frame and describe every split."""
+    return report_from_parts(dataset.prepare_frame(frame))
+
+
+def report_from_parts(parts: dict) -> dict:
+    """Describe E1 to E4 from prepared arrays."""
+    target = parts['y']
+    groups = parts['groups']
+    return {
+        'rows': parts['rows'],
+        'splits': {
+            'E1': describe(*parts['E1'], groups, target),
+            'E2': describe(*parts['E2'], groups, target),
+            'E3': describe(*parts['E3'], groups, target),
+            'E4': leave_out(parts['families'], groups, target),
+        },
+    }
+
+
+def leave_out(families: np.ndarray, groups, target) -> dict:
     """Build one leave-one-family-out fold per attack family."""
-    families = frame['family'].to_numpy()
     folds = {}
     for family in np.unique(families):
         if family == labels.BENIGN:
@@ -65,7 +45,12 @@ def leave_out(frame: pd.DataFrame, groups, target) -> dict:
     return folds
 
 
-def fold_summary(families, family: str, groups, target) -> dict:
+def fold_summary(
+    families: np.ndarray,
+    family: str,
+    groups,
+    target,
+) -> dict:
     """Summarise one held-out family fold."""
     train, test = splits.leave_one_family_out(families, family)
     fold = describe(train, test, groups, target)
@@ -82,10 +67,3 @@ def describe(train, test, groups, target) -> dict:
     )
     summary['fingerprint'] = split_report.fingerprint(test)
     return summary
-
-
-def _pairwise(frame: pd.DataFrame, target, groups) -> dict:
-    e1 = describe(*splits.random_split(target), groups, target)
-    e2 = describe(*splits.group_split(groups), groups, target)
-    e3 = describe(*splits.temporal_split(frame), groups, target)
-    return {'E1': e1, 'E2': e2, 'E3': e3}

@@ -21,5 +21,5 @@ def test_report_contains_every_split(flow_frame) -> None:
 def test_every_attack_family_gets_a_fold(flow_frame) -> None:
     report = split_builder.build_report(_prepared(flow_frame))
     folds = set(report['splits']['E4'])
-    expected = {'DDoS', 'PortScan', 'DoS', 'WebAttack', 'Bot', 'Heartbleed'}
+    expected = {'DDoS', 'PortScan', 'DoS', 'WebAttack', 'Heartbleed'}
     assert folds == expected

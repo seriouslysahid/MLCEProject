@@ -36,10 +36,14 @@ def to_binary(labels: pd.Series) -> pd.Series:
 
 
 def attack_family(label: str) -> str:
-    """Collapse a fine grained label into its attack family."""
-    name = label.removesuffix(ATTEMPTED)
-    if name == BENIGN:
+    """Collapse a fine grained label into its attack family.
+
+    Attempted flows are benign by the project convention, so they carry the
+    BENIGN family even when the raw label names an attack.
+    """
+    if label == BENIGN or label.endswith(ATTEMPTED):
         return BENIGN
+    name = label
     for prefix, family in FAMILIES:
         if name.startswith(prefix):
             return family

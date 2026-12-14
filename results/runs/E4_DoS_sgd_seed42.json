@@ -1,0 +1,13 @@
+{
+  "accuracy": 0.633197305840644,
+  "f1": 0.7754082174593386,
+  "model": "sgd",
+  "prediction_file": "E4_DoS_sgd_seed42.npz",
+  "protocol": "E4",
+  "roc_auc": null,
+  "score_hash": "a8b2ea1460af0c3aff33892497ffd62cccc987ed94c50d5390852e7c5e81b0e7",
+  "seconds": 3.4,
+  "seed": 42,
+  "test_rows": 171779,
+  "train_rows": 962946
+}

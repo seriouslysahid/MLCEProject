@@ -25,8 +25,8 @@ not trusted.
 | S1 | Repository, tooling, notebook editor, style gates | done |
 | S2 | Corrected dataset, hashing, audit | done |
 | S3 | Cleaning and leakage-safe splits | done |
-| S4 | Models | next |
-| S5 | Evaluation and KPIs | pending |
+| S4 | Models | done |
+| S5 | Evaluation and KPIs | next |
 | S6 | Generalisation study | pending |
 | S7 | Report notebook | pending |
 | S8 | Documentation | pending |
@@ -45,7 +45,7 @@ fixes flow construction, feature extraction and ground-truth labels.
 | Raw labels | 25, including `X - Attempted` |
 | Exact duplicates | 3,143 (0.15%) |
 | Missing cells | 1,610 |
-| Infinite values | 0 |
+| Infinite values | 984 |
 | Timestamp range | 2017-07-03 to 2017-07-07 |
 
 Attempted flows are treated as benign, following the authors' evaluation.
@@ -79,7 +79,7 @@ Generated from `results/splits.json` by `scripts/build_splits.py`. Rows are
 | Split | Train rows | Test rows | Attack rate train / test | Shared conversations |
 | --- | --- | --- | --- | --- |
 | E1 | 1,468,369 | 629,302 | 20.7% / 20.7% | 141,743 |
-| E2 | 1,471,702 | 625,969 | 20.7% / 20.6% | 0 |
+| E2 | 1,470,028 | 627,643 | 20.7% / 20.7% | 0 |
 | E3 | 1,190,531 | 907,140 | 15.0% / 28.1% | 115,238 |
 
 E1 shares 141,743 conversations across the cut. That is the optimism E2 removes,
@@ -90,9 +90,51 @@ forward-in-time behaviour instead, and its attack rate shifts from 15.0% to
 
 ## Results
 
-Pending. Every table in this README will be generated from `results/*.json` by
-`scripts/render_tables.py`, and a test will fail if a hand-edited number drifts
-from the stored results. No result is claimed before it is measured.
+Seed 42, corrected release, 2,097,671 rows after deduplication. Every number
+below is read from `results/runs/*.json`, which `make pipeline` regenerates.
+The full run takes 206 s on 16 cores.
+
+### Same-week performance
+
+| Model | E1 F1 | E2 F1 | E3 F1 | E3 ROC-AUC |
+| --- | --- | --- | --- | --- |
+| Dummy (stratified) | 0.208 | 0.207 | 0.196 | 0.500 |
+| Logistic regression | 0.930 | 0.927 | 0.588 | 0.813 |
+| Linear SVM (hinge) | 0.934 | 0.932 | 0.592 | 0.798 |
+| PCA (20) + logistic | 0.904 | 0.896 | 0.529 | 0.533 |
+| Random Forest | **0.994** | **0.993** | 0.541 | 0.882 |
+
+Three findings:
+
+1. **Conversation leakage is small on this release.** E1 to E2 costs about
+   0.004 F1 for every model, even though 141,743 conversations cross the E1
+   cut. Row duplication was never the main source of optimism here.
+2. **Temporal shift is what breaks the models.** E1 to E3 costs 0.34 to 0.45
+   F1. PCA + logistic collapses to a ROC-AUC of 0.53, which is chance.
+3. **The strongest model in-distribution is not the strongest under shift.**
+   Random Forest wins E1 and E2 and loses to both linear models on E3.
+
+### Unseen attack families (E4)
+
+Each fold removes one family from training, then tests only on that family.
+E4 trains on half of the remaining rows to keep the pipeline inside its runtime
+budget; see decision D10 in the protocol.
+
+| Held-out family | Test rows | Logistic | Linear SVM |
+| --- | --- | --- | --- |
+| DDoS | 95,123 | 0.999 | 1.000 |
+| DoS | 171,779 | 0.691 | 0.633 |
+| PortScan | 159,151 | 0.001 | 0.001 |
+| BruteForce | 6,953 | 0.002 | 0.000 |
+| Bot | 738 | 0.001 | 0.000 |
+| WebAttack | 190 | 0.037 | 0.026 |
+| Infiltration | 32 | 0.469 | 0.438 |
+| Heartbleed | 11 | 1.000 | 1.000 |
+
+Families that resemble known traffic (DDoS, DoS) transfer. Port scans, brute
+force attempts, bots and web attacks are almost never flagged when absent from
+training. A single binary detector trained on a fixed set of families does not
+generalise to new ones.
 
 The archived notebook claimed 96.27% accuracy for a "Linear SVC" that was in
 fact an `SGDClassifier`, with preprocessing leakage and a crashed
@@ -103,8 +145,7 @@ cross-validation. That claim is the hypothesis under test, not a result.
 ```bash
 make setup      # Python 3.12 environment, pinned dependencies
 # place the corrected CSVs in data/cicids2017 (see data/README.md)
-make audit      # hash inputs, write results/audit.json
-make splits     # build E1-E4 and write results/splits.json
+make pipeline   # audit, splits, 31 model runs: about 3.5 minutes
 make check      # style gates and tests
 ```
 
@@ -126,8 +167,9 @@ archive/         original course submission, unchanged except a redacted key
 ## Engineering standards
 
 - `flake8 --select=WPS,E999,E501` reports nothing on `src`, `scripts`, `tests`.
+- Cold end-to-end pipeline: 206 to 219 s for 2.1M rows and 31 fits.
 - `nbqa flake8` reports nothing on `notebooks`.
-- 17 unit tests, run in CI on every push.
+- 35 unit tests, run in CI on every push.
 - Notebooks are edited by cell through `scripts/nb.py`, so a one-cell change
   produces a one-cell diff. Running the same edit twice produces zero diff.
 - Input files are hashed in `data/MANIFEST.sha256`. Run manifests with seeds,

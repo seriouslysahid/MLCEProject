@@ -1,0 +1,13 @@
+{
+  "accuracy": 0.0005529340060697074,
+  "f1": 0.0011052568780261117,
+  "model": "sgd",
+  "prediction_file": "E4_PortScan_sgd_seed42.npz",
+  "protocol": "E4",
+  "roc_auc": null,
+  "score_hash": "dc7231282e0aac8c157fd79e17ebf7beb01a4d8ad7798f6c2af30930c6fa0dfa",
+  "seconds": 3.8,
+  "seed": 42,
+  "test_rows": 159151,
+  "train_rows": 969260
+}

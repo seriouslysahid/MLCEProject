@@ -49,13 +49,13 @@ Heartbleed. Benign traffic is present in every training fold.
 | ID | Model | Notes |
 | --- | --- | --- |
 | M0 | Dummy (stratified) | Floor. Any model must beat it. |
-| M1 | Logistic Regression | Scaled, balanced class weights. |
-| M2 | SGDClassifier, hinge loss | Linear SVM approximation that scales to 2.5M rows. |
-| M3 | PCA (20 components) + Logistic Regression | Dimensionality reduction baseline. |
-| M4 | Random Forest (200 trees) | Non-linear reference model. |
+| M1 | Logistic regression, fitted with SGD (`log_loss`) | Scaled, balanced class weights, 15 epochs. |
+| M2 | Linear SVM, fitted with SGD (hinge loss) | Scaled, balanced class weights, 15 epochs. |
+| M3 | PCA (20 components) + logistic regression | Dimensionality reduction baseline. |
+| M4 | Random Forest, 20 trees, 20% sample per tree | Non-linear reference model. |
 
 All preprocessing is fitted inside a scikit-learn `Pipeline` on training rows
-only. Imputation, winsorisation bounds and scaling never see test rows.
+only. Imputation and scaling never see test rows.
 
 ## 5. Frozen KPI list
 
@@ -85,6 +85,7 @@ only. Imputation, winsorisation bounds and scaling never see test rows.
 | Stability | bootstrap 95% CI | 1000 group resamples | uncertainty |
 | Calibration | Brier score | mean squared probability error | probability quality |
 | Calibration | ECE (10 bins) | weighted calibration error | reliability |
+| Runtime | cold pipeline seconds | `make pipeline` from raw CSV | must stay under 300 s |
 | Cost | train seconds | wall clock | retraining feasibility |
 | Cost | inference ms per 1k rows | wall clock | throughput |
 | Cost | model size KB | serialised size | deployment |
@@ -106,7 +107,7 @@ only. Imputation, winsorisation bounds and scaling never see test rows.
 
 ## 7. Reproducibility rules
 
-- Seeds: 42 primary, 2 and 123 for spread.
+- Seeds: 42 in the default pipeline. `--seeds 42 2 123` runs the spread study.
 - Every run writes a JSON record with seeds, versions, dataset hashes, split
   fingerprint and prediction hash.
 - `NIDS_SAMPLE_ROWS=200000` runs the same code on a sample for CI and for the
@@ -121,6 +122,13 @@ only. Imputation, winsorisation bounds and scaling never see test rows.
 | D3 | Add RandomForest as a non-linear baseline | accepted |
 | D4 | Fast-mode sample size 200000 rows | accepted |
 | D5 | Keep git history that contains the old Kaggle key | accepted; working copy redacted, key rotated outside the repo |
+| D6 | Mean imputation instead of median | accepted: 1,610 missing cells out of 165M, median costs 10x more |
+| D7 | Winsorisation not applied | accepted: flow outliers carry attack signal, trees are invariant, linear models are standardised |
+| D8 | Logistic regression fitted with SGD log-loss | accepted: saga costs 3x more for the same accuracy at 2M rows |
+| D9 | Random Forest uses 20 trees on 20% samples | accepted: 0.9935 F1 at 10 s instead of 0.9935 at 94 s |
+| D10 | E4 trains on half the remaining rows with two models | accepted: keeps the cold pipeline under 300 s |
+| D11 | One seed in the default pipeline | accepted: spread moves to `--seeds` |
+| D12 | Attempted flows carry the BENIGN family, not their attack family | accepted: matches the binary convention |
 
 ## 9. References
 

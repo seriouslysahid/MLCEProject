@@ -1,0 +1,13 @@
+{
+  "accuracy": 0.8320391560288379,
+  "f1": 0.5879604088917735,
+  "model": "logistic",
+  "prediction_file": "E3_logistic_seed42.npz",
+  "protocol": "E3",
+  "roc_auc": 0.8128591225622879,
+  "score_hash": "79b01a2c997528f26a6e57e2f6c93f6a5b127c9386d587852ee2e8420a93ec5b",
+  "seconds": 7.5,
+  "seed": 42,
+  "test_rows": 907140,
+  "train_rows": 1190531
+}

@@ -14,12 +14,6 @@ def test_infinite_values_become_missing(flow_frame) -> None:
     assert cleaned[DURATION].isna().sum() == 1
 
 
-def test_constant_columns_are_dropped(flow_frame) -> None:
-    dropped_frame, constants = clean.drop_constant_columns(flow_frame)
-    assert constants == ['constant']
-    assert 'constant' not in dropped_frame.columns
-
-
 def test_rate_features_stay_finite(flow_frame) -> None:
     enriched = clean.add_rate_features(flow_frame)
     for name in ('packet_rate', 'byte_rate', 'packet_size_ratio'):

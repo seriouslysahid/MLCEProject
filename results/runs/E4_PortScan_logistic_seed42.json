@@ -1,0 +1,13 @@
+{
+  "accuracy": 0.0005592173470477722,
+  "f1": 0.0011178095955790002,
+  "model": "logistic",
+  "prediction_file": "E4_PortScan_logistic_seed42.npz",
+  "protocol": "E4",
+  "roc_auc": null,
+  "score_hash": "cecdbd7b303cace7626324a5f374decd9854987f7621e677cafde71855f981a0",
+  "seconds": 5.0,
+  "seed": 42,
+  "test_rows": 159151,
+  "train_rows": 969260
+}
