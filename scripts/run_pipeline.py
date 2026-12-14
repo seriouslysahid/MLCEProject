@@ -18,9 +18,9 @@ def main() -> int:
     options = _parse()
     for directory in (RUNS_DIR, PREDICTIONS_DIR):
         directory.mkdir(parents=True, exist_ok=True)
-    frame = dataset.load_dataset(options.directory)
-    audit.write_report(frame, options.directory)
-    parts = dataset.prepare_frame(frame)
+    raw = dataset.load_raw(options.directory)
+    audit.write_report(raw, options.directory)
+    parts = dataset.prepare_frame(dataset.clean_frame(raw))
     split_builder.write_report(split_builder.report_from_parts(parts))
     records = runner.run_pairwise(
         parts,

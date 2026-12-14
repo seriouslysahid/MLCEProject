@@ -14,7 +14,7 @@ def main() -> int:
     """Hash the inputs, audit them and write the report."""
     logging.basicConfig(level=logging.INFO, format='%(message)s')
     options = _parse()
-    frame = dataset.load_dataset(options.directory)
+    frame = dataset.load_raw(options.directory)
     audit.write_report(frame, options.directory)
     LOGGER.info('audited %s rows', frame.shape[0])
     return 0

@@ -28,8 +28,8 @@ not trusted.
 | S4 | Models | done |
 | S5 | Evaluation and KPIs | done |
 | S6 | Generalisation study | done |
-| S7 | Report notebook | next |
-| S8 | Documentation | pending |
+| S7 | Report notebook | done |
+| S8 | Documentation | next |
 | S9 | Verification and release | pending |
 
 ## Dataset
@@ -90,28 +90,40 @@ forward-in-time behaviour instead, and its attack rate shifts from 15.0% to
 
 ## Results
 
-The full analysis, including delta tables and the discussion of prior work, is in
-[`docs/RESULTS.md`](docs/RESULTS.md).
+Seed 42, corrected release, 2,097,671 rows after deduplication. The two tables
+below are generated from `results/metrics/*.json` by `make tables`; edit the
+pipeline, not the table. Full analysis: [`docs/RESULTS.md`](docs/RESULTS.md).
 
-Seed 42, corrected release, 2,097,671 rows after deduplication. Every number
-below is read from `results/metrics/*.json`. `make pipeline` regenerates them
-and takes 181 s on an idle machine, 280 s under heavy load.
-
+<!-- BEGIN RESULTS -->
 ### Same-week performance
 
-| Model | E1 F1 | E2 F1 | E3 F1 | E3 ROC-AUC | E3 TPR at 1% FPR |
-| --- | --- | --- | --- | --- | --- |
-| Dummy (stratified) | 0.208 | 0.207 | 0.196 | 0.500 | 0.010 |
-| Logistic regression | 0.930 | 0.927 | 0.588 | 0.813 | 0.431 |
-| Linear SVM (hinge) | 0.934 | 0.932 | 0.585 | 0.794 | 0.430 |
-| PCA (20) + logistic | 0.904 | 0.896 | 0.529 | 0.533 | 0.373 |
-| Random Forest | **0.993** | **0.993** | 0.543 | 0.938 | **0.643** |
+| Model | E1 F1 | E2 F1 | E3 F1 |
+| --- | --- | --- | --- |
+| dummy | 0.208 | 0.207 | 0.196 |
+| logistic | 0.930 | 0.927 | 0.588 |
+| sgd | 0.934 | 0.932 | 0.585 |
+| pca_logistic | 0.904 | 0.896 | 0.529 |
+| forest | 0.993 | 0.993 | 0.543 |
 
-Bootstrap 95% intervals on F1 are about +/-0.001 at this sample size, so the
-gaps above are not sampling noise. Calibration on E1: Brier 0.002 and ECE 0.003
-for the forest, Brier 0.022 and ECE 0.023 for logistic regression.
+### Unseen attack families (E4)
 
-Four findings:
+| Held-out family | Test rows | Recall |
+| --- | --- | --- |
+| BruteForce | 6,953 | 0.002 |
+| PortScan | 159,151 | 0.002 |
+| Bot | 738 | 0.019 |
+| WebAttack | 190 | 0.042 |
+| Infiltration | 32 | 0.469 |
+| DoS | 171,779 | 0.778 |
+| DDoS | 95,123 | 0.999 |
+| Heartbleed | 11 | 1.000 |
+<!-- END RESULTS -->
+
+Calibration on E1: Brier 0.002 and ECE 0.003 for the forest, Brier 0.022 and
+ECE 0.023 for logistic regression. Bootstrap 95% intervals on F1 are about
++/-0.001 at this sample size, so the gaps between models are not sampling noise.
+
+### Findings
 
 1. **Conversation leakage is small on this release.** E1 to E2 costs about
    0.004 F1 for every model, even though 141,743 conversations cross the E1
@@ -124,23 +136,6 @@ Four findings:
    no longer matches the new attack rate.
 4. **The strongest model in-distribution is not the strongest under shift.**
    The forest wins E1 and E2 and loses to both linear models on E3 F1.
-
-### Unseen attack families (E4)
-
-Each fold removes one family from training, then tests only on that family with
-logistic regression. E4 trains on a quarter of the remaining rows to keep the
-pipeline inside its runtime budget; see decision D10 in the protocol.
-
-| Held-out family | Test rows | Recall |
-| --- | --- | --- |
-| DDoS | 95,123 | 0.999 |
-| DoS | 171,779 | 0.778 |
-| PortScan | 159,151 | 0.002 |
-| BruteForce | 6,953 | 0.002 |
-| Bot | 738 | 0.019 |
-| WebAttack | 190 | 0.042 |
-| Infiltration | 32 | 0.469 |
-| Heartbleed | 11 | 1.000 |
 
 Families that resemble known traffic (DDoS, DoS) transfer. Port scans, brute
 force attempts, bots and web attacks are almost never flagged when absent from
@@ -181,6 +176,8 @@ archive/         original course submission, unchanged except a redacted key
 - Cold end-to-end pipeline: 181 s idle, 280 s under load, for 2.1M rows, 23 fits and the full analysis.
 - `nbqa flake8` reports nothing on `notebooks`.
 - 40 unit tests, run in CI on every push.
+- The report notebook is executed top to bottom by `make notebook`, and
+  `scripts/nb.py validate` fails if execution counts are not increasing.
 - Notebooks are edited by cell through `scripts/nb.py`, so a one-cell change
   produces a one-cell diff. Running the same edit twice produces zero diff.
 - Input files are hashed in `data/MANIFEST.sha256`. Run manifests with seeds,

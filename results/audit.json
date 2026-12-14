@@ -1,8 +1,8 @@
 {
-  "columns": 86,
-  "duplicate_rows": 0,
+  "columns": 84,
+  "duplicate_rows": 3143,
   "families": {
-    "BENIGN": 1663694,
+    "BENIGN": 1666837,
     "Bot": 738,
     "BruteForce": 6953,
     "DDoS": 95123,
@@ -20,11 +20,11 @@
     "Wednesday-WorkingHours.csv": "820446eb19713031827a1893871e30fb9da4c3b21ad5cd15d9a2ef6686a37583"
   },
   "first_timestamp": "03/07/2017 01:55:58 PM",
-  "infinite_values": 0,
+  "infinite_values": 984,
   "labels": {
-    "BENIGN": 1654551,
+    "BENIGN": 1657693,
     "Bot": 738,
-    "Bot - Attempted": 1469,
+    "Bot - Attempted": 1470,
     "DDoS": 95123,
     "DoS GoldenEye": 7567,
     "DoS GoldenEye - Attempted": 80,
@@ -49,6 +49,6 @@
     "Web Attack - XSS - Attempted": 652
   },
   "last_timestamp": "07/07/2017 10:02:40 PM",
-  "missing_values": 2594,
-  "rows": 2097671
+  "missing_values": 1610,
+  "rows": 2100814
 }

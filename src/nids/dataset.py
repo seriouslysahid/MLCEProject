@@ -13,12 +13,17 @@ ATTACK = 'attack'
 EXCLUDED = (ATTACK, 'family')
 
 
-def load_dataset(directory: str) -> pd.DataFrame:
-    """Read, deduplicate and label the CSV directory."""
+def load_raw(directory: str) -> pd.DataFrame:
+    """Read the CSV directory without changing it."""
     candidates = Path(directory).glob('*.csv')
     paths = sorted(str(path) for path in candidates)
-    frame = data.strip_names(data.read_flows(paths))
-    frame, dropped = data.drop_exact_duplicates(clean.replace_infinite(frame))
+    return data.strip_names(data.read_flows(paths))
+
+
+def clean_frame(frame: pd.DataFrame) -> pd.DataFrame:
+    """Deduplicate, label and prepare a frame for modelling."""
+    frame = clean.replace_infinite(frame)
+    frame, dropped = data.drop_exact_duplicates(frame)
     frame[ATTACK] = labels.to_binary(frame['Label']).to_numpy()
     frame['family'] = frame['Label'].map(labels.attack_family).to_numpy()
     LOGGER.info('dropped %s duplicates', dropped)
@@ -58,9 +63,6 @@ def prepare_frame(frame: pd.DataFrame) -> dict:
     return parts
 
 
-def prepare(directory: str) -> dict:
-    """Load and prepare in one call."""
-    return prepare_frame(load_dataset(directory))
 
 
 def fold_indices(parts: dict, family: str, seed: int) -> tuple:

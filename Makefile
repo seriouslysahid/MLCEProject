@@ -3,7 +3,7 @@ FLAKE8 ?= .venv/bin/flake8
 NBQA ?= .venv/bin/nbqa
 PYTEST ?= .venv/bin/pytest
 
-.PHONY: setup lint lint-py lint-nb test check nb-list audit splits pipeline evaluate analyse clean
+.PHONY: setup lint lint-py lint-nb test check nb-list audit splits pipeline evaluate analyse tables notebook clean
 
 setup:
 	uv venv -p 3.12 .venv
@@ -40,6 +40,13 @@ evaluate:
 
 analyse:
 	$(PYTHON) scripts/analyse.py
+
+tables:
+	$(PYTHON) scripts/render_tables.py
+
+notebook:
+	$(PYTHON) scripts/nb.py notebooks/nids_report.ipynb run
+	$(PYTHON) scripts/nb.py notebooks/nids_report.ipynb validate
 
 clean:
 	rm -rf .pytest_cache **/__pycache__

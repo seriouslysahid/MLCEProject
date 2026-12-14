@@ -14,7 +14,7 @@ def main() -> int:
     """Load the dataset and describe the four splits."""
     logging.basicConfig(level=logging.INFO, format='%(message)s')
     options = _parse()
-    frame = dataset.load_dataset(options.directory)
+    frame = dataset.clean_frame(dataset.load_raw(options.directory))
     split_builder.write_report(split_builder.build_report(frame))
     LOGGER.info('splits written for %s rows', frame.shape[0])
     return 0
