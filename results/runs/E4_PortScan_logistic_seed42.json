@@ -1,13 +1,14 @@
 {
-  "accuracy": 0.0005592173470477722,
-  "f1": 0.0011178095955790002,
+  "accuracy": 0.0015582685625600845,
+  "f1": 0.0031116882790983634,
+  "family": "PortScan",
   "model": "logistic",
   "prediction_file": "E4_PortScan_logistic_seed42.npz",
   "protocol": "E4",
   "roc_auc": null,
-  "score_hash": "cecdbd7b303cace7626324a5f374decd9854987f7621e677cafde71855f981a0",
-  "seconds": 5.0,
+  "score_hash": "4934e04085ddf80ee0538087ac00e9c45b0fe0c8d746e64a4e2182b2ccb94dfe",
+  "seconds": 2.1,
   "seed": 42,
   "test_rows": 159151,
-  "train_rows": 969260
+  "train_rows": 484630
 }

@@ -1,12 +1,12 @@
 {
-  "accuracy": 0.9972564021266866,
-  "f1": 0.9934029560273689,
+  "accuracy": 0.9968803921974753,
+  "f1": 0.9925066972828167,
   "model": "forest",
   "prediction_file": "E2_forest_seed42.npz",
   "protocol": "E2",
-  "roc_auc": 0.9998472910451212,
-  "score_hash": "7505179f24ff2027957f078cb9705987d37ae1599a7d467e12083ab0ccb4e9f7",
-  "seconds": 8.4,
+  "roc_auc": 0.9997665603042281,
+  "score_hash": "db9f90f243d242776b5542992d8d689f4f6bbc81bb2e2bfa4b9bc6b30154ac8d",
+  "seconds": 6.1,
   "seed": 42,
   "test_rows": 627643,
   "train_rows": 1470028

@@ -1,13 +1,14 @@
 {
   "accuracy": 1.0,
   "f1": 1.0,
+  "family": "Heartbleed",
   "model": "logistic",
   "prediction_file": "E4_Heartbleed_logistic_seed42.npz",
   "protocol": "E4",
   "roc_auc": null,
-  "score_hash": "04e032d8957f8389983d031888ef3ec436f777410cb6644ebe0e8c5fede8f4b9",
-  "seconds": 4.8,
+  "score_hash": "865d325b9987122788e7307e8430f3b7445a03c88a3821a8a7df0c6521f0afae",
+  "seconds": 2.1,
   "seed": 42,
   "test_rows": 11,
-  "train_rows": 1048830
+  "train_rows": 524415
 }

@@ -26,8 +26,8 @@ not trusted.
 | S2 | Corrected dataset, hashing, audit | done |
 | S3 | Cleaning and leakage-safe splits | done |
 | S4 | Models | done |
-| S5 | Evaluation and KPIs | next |
-| S6 | Generalisation study | pending |
+| S5 | Evaluation and KPIs | done |
+| S6 | Generalisation study | next |
 | S7 | Report notebook | pending |
 | S8 | Documentation | pending |
 | S9 | Verification and release | pending |
@@ -91,45 +91,53 @@ forward-in-time behaviour instead, and its attack rate shifts from 15.0% to
 ## Results
 
 Seed 42, corrected release, 2,097,671 rows after deduplication. Every number
-below is read from `results/runs/*.json`, which `make pipeline` regenerates.
-The full run takes 206 s on 16 cores.
+below is read from `results/metrics/*.json`. `make pipeline` regenerates them
+and takes 181 s on an idle machine, 280 s under heavy load.
 
 ### Same-week performance
 
-| Model | E1 F1 | E2 F1 | E3 F1 | E3 ROC-AUC |
-| --- | --- | --- | --- | --- |
-| Dummy (stratified) | 0.208 | 0.207 | 0.196 | 0.500 |
-| Logistic regression | 0.930 | 0.927 | 0.588 | 0.813 |
-| Linear SVM (hinge) | 0.934 | 0.932 | 0.592 | 0.798 |
-| PCA (20) + logistic | 0.904 | 0.896 | 0.529 | 0.533 |
-| Random Forest | **0.994** | **0.993** | 0.541 | 0.882 |
+| Model | E1 F1 | E2 F1 | E3 F1 | E3 ROC-AUC | E3 TPR at 1% FPR |
+| --- | --- | --- | --- | --- | --- |
+| Dummy (stratified) | 0.208 | 0.207 | 0.196 | 0.500 | 0.010 |
+| Logistic regression | 0.930 | 0.927 | 0.588 | 0.813 | 0.431 |
+| Linear SVM (hinge) | 0.934 | 0.932 | 0.585 | 0.794 | 0.430 |
+| PCA (20) + logistic | 0.904 | 0.896 | 0.529 | 0.533 | 0.373 |
+| Random Forest | **0.993** | **0.993** | 0.543 | 0.938 | **0.643** |
 
-Three findings:
+Bootstrap 95% intervals on F1 are about +/-0.001 at this sample size, so the
+gaps above are not sampling noise. Calibration on E1: Brier 0.002 and ECE 0.003
+for the forest, Brier 0.022 and ECE 0.023 for logistic regression.
+
+Four findings:
 
 1. **Conversation leakage is small on this release.** E1 to E2 costs about
    0.004 F1 for every model, even though 141,743 conversations cross the E1
    cut. Row duplication was never the main source of optimism here.
 2. **Temporal shift is what breaks the models.** E1 to E3 costs 0.34 to 0.45
-   F1. PCA + logistic collapses to a ROC-AUC of 0.53, which is chance.
-3. **The strongest model in-distribution is not the strongest under shift.**
-   Random Forest wins E1 and E2 and loses to both linear models on E3.
+   F1. PCA + logistic collapses to a ROC-AUC of 0.533, which is chance.
+3. **Ranking survives better than the fixed threshold.** Under shift the forest
+   keeps a ROC-AUC of 0.938 but falls to 0.543 F1 at threshold 0.5, and its ECE
+   rises to 0.186. The scores still order attacks well; the default cut point
+   no longer matches the new attack rate.
+4. **The strongest model in-distribution is not the strongest under shift.**
+   The forest wins E1 and E2 and loses to both linear models on E3 F1.
 
 ### Unseen attack families (E4)
 
-Each fold removes one family from training, then tests only on that family.
-E4 trains on half of the remaining rows to keep the pipeline inside its runtime
-budget; see decision D10 in the protocol.
+Each fold removes one family from training, then tests only on that family with
+logistic regression. E4 trains on a quarter of the remaining rows to keep the
+pipeline inside its runtime budget; see decision D10 in the protocol.
 
-| Held-out family | Test rows | Logistic | Linear SVM |
-| --- | --- | --- | --- |
-| DDoS | 95,123 | 0.999 | 1.000 |
-| DoS | 171,779 | 0.691 | 0.633 |
-| PortScan | 159,151 | 0.001 | 0.001 |
-| BruteForce | 6,953 | 0.002 | 0.000 |
-| Bot | 738 | 0.001 | 0.000 |
-| WebAttack | 190 | 0.037 | 0.026 |
-| Infiltration | 32 | 0.469 | 0.438 |
-| Heartbleed | 11 | 1.000 | 1.000 |
+| Held-out family | Test rows | Recall |
+| --- | --- | --- |
+| DDoS | 95,123 | 0.999 |
+| DoS | 171,779 | 0.778 |
+| PortScan | 159,151 | 0.002 |
+| BruteForce | 6,953 | 0.002 |
+| Bot | 738 | 0.019 |
+| WebAttack | 190 | 0.042 |
+| Infiltration | 32 | 0.469 |
+| Heartbleed | 11 | 1.000 |
 
 Families that resemble known traffic (DDoS, DoS) transfer. Port scans, brute
 force attempts, bots and web attacks are almost never flagged when absent from
@@ -145,7 +153,7 @@ cross-validation. That claim is the hypothesis under test, not a result.
 ```bash
 make setup      # Python 3.12 environment, pinned dependencies
 # place the corrected CSVs in data/cicids2017 (see data/README.md)
-make pipeline   # audit, splits, 31 model runs: about 3.5 minutes
+make pipeline   # audit, splits, 23 model runs, metrics and figures
 make check      # style gates and tests
 ```
 
@@ -167,9 +175,9 @@ archive/         original course submission, unchanged except a redacted key
 ## Engineering standards
 
 - `flake8 --select=WPS,E999,E501` reports nothing on `src`, `scripts`, `tests`.
-- Cold end-to-end pipeline: 206 to 219 s for 2.1M rows and 31 fits.
+- Cold end-to-end pipeline: 181 s idle, 280 s under load, for 2.1M rows and 23 fits.
 - `nbqa flake8` reports nothing on `notebooks`.
-- 35 unit tests, run in CI on every push.
+- 38 unit tests, run in CI on every push.
 - Notebooks are edited by cell through `scripts/nb.py`, so a one-cell change
   produces a one-cell diff. Running the same edit twice produces zero diff.
 - Input files are hashed in `data/MANIFEST.sha256`. Run manifests with seeds,

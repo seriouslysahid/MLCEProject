@@ -1,0 +1,30 @@
+{
+  "accuracy": 0.7784071394058645,
+  "f1": 0.8753981269619926,
+  "family": "DoS",
+  "metrics": {
+    "accuracy": 0.7784071394058645,
+    "brier": 0.17742100358009338,
+    "ece": 0.23024519882965536,
+    "f1": 0.8753981269619926,
+    "fnr": 0.2215928605941355,
+    "fp_per_10k": 0.0,
+    "fpr": 0.0,
+    "mcc": 0.0,
+    "pr_auc": null,
+    "precision": 1.0,
+    "recall": 0.7784071394058645,
+    "roc_auc": null,
+    "threshold": 0.5,
+    "tpr_at_1pct_fpr": null
+  },
+  "model": "logistic",
+  "prediction_file": "E4_DoS_logistic_seed42.npz",
+  "protocol": "E4",
+  "roc_auc": null,
+  "score_hash": "c97a98ad3275df6897959706e1ae1833c84b895a99681ddf8baba440693a2870",
+  "seconds": 2.1,
+  "seed": 42,
+  "test_rows": 171779,
+  "train_rows": 481473
+}

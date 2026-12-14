@@ -5,8 +5,8 @@
   "prediction_file": "E2_pca_logistic_seed42.npz",
   "protocol": "E2",
   "roc_auc": 0.9858885241461082,
-  "score_hash": "f91b202b8f4be73962010b1a0a18af5cd46247043948a0e87ef6a98236bbc048",
-  "seconds": 8.6,
+  "score_hash": "e1a6daa9c76379583ac082022ad9203add56c188ab0256019c46d1812ed5039c",
+  "seconds": 11.1,
   "seed": 42,
   "test_rows": 627643,
   "train_rows": 1470028

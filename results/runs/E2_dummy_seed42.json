@@ -5,7 +5,7 @@
   "prediction_file": "E2_dummy_seed42.npz",
   "protocol": "E2",
   "roc_auc": 0.5004473022525698,
-  "score_hash": "3c22fa601c3b83519aab4fdd9593d1ad7e8b160338b7884990a04526fdcf4148",
+  "score_hash": "dab668bc6df5d28f8a5b03014c318824f00d13cc07df7f53e6b85c6b7b8f7657",
   "seconds": 0.4,
   "seed": 42,
   "test_rows": 627643,

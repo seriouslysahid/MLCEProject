@@ -1,0 +1,30 @@
+{
+  "accuracy": 0.001869696533870272,
+  "f1": 0.0037324145851277634,
+  "family": "BruteForce",
+  "metrics": {
+    "accuracy": 0.001869696533870272,
+    "brier": 0.9930289387702942,
+    "ece": 0.9959706669267737,
+    "f1": 0.0037324145851277634,
+    "fnr": 0.9981303034661297,
+    "fp_per_10k": 0.0,
+    "fpr": 0.0,
+    "mcc": 0.0,
+    "pr_auc": null,
+    "precision": 1.0,
+    "recall": 0.001869696533870272,
+    "roc_auc": null,
+    "threshold": 0.5,
+    "tpr_at_1pct_fpr": null
+  },
+  "model": "logistic",
+  "prediction_file": "E4_BruteForce_logistic_seed42.npz",
+  "protocol": "E4",
+  "roc_auc": null,
+  "score_hash": "0bfa847a3cfa5b1cad41993fd722becf5e1c5c91eacd5c6926bb37c2935eab98",
+  "seconds": 2.1,
+  "seed": 42,
+  "test_rows": 6953,
+  "train_rows": 522679
+}

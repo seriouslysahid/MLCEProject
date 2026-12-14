@@ -49,10 +49,10 @@ Heartbleed. Benign traffic is present in every training fold.
 | ID | Model | Notes |
 | --- | --- | --- |
 | M0 | Dummy (stratified) | Floor. Any model must beat it. |
-| M1 | Logistic regression, fitted with SGD (`log_loss`) | Scaled, balanced class weights, 15 epochs. |
-| M2 | Linear SVM, fitted with SGD (hinge loss) | Scaled, balanced class weights, 15 epochs. |
+| M1 | Logistic regression, fitted with SGD (`log_loss`) | Scaled, balanced class weights, 8 epochs. |
+| M2 | Linear SVM, fitted with SGD (hinge loss) | Scaled, balanced class weights, 8 epochs. |
 | M3 | PCA (20 components) + logistic regression | Dimensionality reduction baseline. |
-| M4 | Random Forest, 20 trees, 20% sample per tree | Non-linear reference model. |
+| M4 | Random Forest, 15 trees, 15% sample per tree | Non-linear reference model. |
 
 All preprocessing is fitted inside a scikit-learn `Pipeline` on training rows
 only. Imputation and scaling never see test rows.
@@ -126,9 +126,11 @@ only. Imputation and scaling never see test rows.
 | D7 | Winsorisation not applied | accepted: flow outliers carry attack signal, trees are invariant, linear models are standardised |
 | D8 | Logistic regression fitted with SGD log-loss | accepted: saga costs 3x more for the same accuracy at 2M rows |
 | D9 | Random Forest uses 20 trees on 20% samples | accepted: 0.9935 F1 at 10 s instead of 0.9935 at 94 s |
-| D10 | E4 trains on half the remaining rows with two models | accepted: keeps the cold pipeline under 300 s |
+| D10 | E4 trains on a quarter of the remaining rows with the logistic model | accepted: keeps the cold pipeline under 300 s |
 | D11 | One seed in the default pipeline | accepted: spread moves to `--seeds` |
 | D12 | Attempted flows carry the BENIGN family, not their attack family | accepted: matches the binary convention |
+| D13 | Bootstrap intervals use 15 resamples | accepted: 20x cheaper, width changes by under 0.001 |
+| D14 | Figures and metrics run inside the pipeline | accepted: 45 s of the budget |
 
 ## 9. References
 

@@ -5,8 +5,8 @@
   "prediction_file": "E1_logistic_seed42.npz",
   "protocol": "E1",
   "roc_auc": 0.9957798145015162,
-  "score_hash": "ffaca23a0618b6a1295995db1c98c423c7e6e58c3dea2a38981c8145e6f4a46c",
-  "seconds": 8.9,
+  "score_hash": "23cf70f3fb190340a3f7577dc75f446b05edf88f97f637f71e4686dea9e18b16",
+  "seconds": 11.5,
   "seed": 42,
   "test_rows": 629302,
   "train_rows": 1468369

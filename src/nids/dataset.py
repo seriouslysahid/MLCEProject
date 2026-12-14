@@ -64,8 +64,8 @@ def prepare(directory: str) -> dict:
 
 
 def fold_indices(parts: dict, family: str, seed: int) -> tuple:
-    """Hold one family out and keep half of the remaining rows."""
+    """Hold one family out and keep a quarter of the remaining rows."""
     train, test = splits.leave_one_family_out(parts['families'], family)
     rng = np.random.default_rng(seed)
-    half = train.size // 2
-    return np.sort(rng.choice(train, size=half, replace=False)), test
+    quarter = train.size // 4
+    return np.sort(rng.choice(train, size=quarter, replace=False)), test

@@ -1,13 +1,14 @@
 {
-  "accuracy": 0.03684210526315789,
-  "f1": 0.07106598984771574,
+  "accuracy": 0.042105263157894736,
+  "f1": 0.08080808080808081,
+  "family": "WebAttack",
   "model": "logistic",
   "prediction_file": "E4_WebAttack_logistic_seed42.npz",
   "protocol": "E4",
   "roc_auc": null,
-  "score_hash": "08157e4306dd26524e4f6c1a0cfc317781457c772d3344acdb5d13440c1e43b3",
-  "seconds": 5.0,
+  "score_hash": "5769019e82156c507855cfbbd1ebfb187d2dbbb89ad2c8320f750cafbd35af40",
+  "seconds": 2.1,
   "seed": 42,
   "test_rows": 190,
-  "train_rows": 1048740
+  "train_rows": 524370
 }

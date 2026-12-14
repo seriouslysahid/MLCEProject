@@ -1,8 +1,13 @@
 """Dataset auditing before any model is trained."""
 
+import json
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 
+from nids import manifest
+from nids.config import RESULTS_DIR
 from nids.labels import attack_family
 
 
@@ -38,3 +43,14 @@ def _label_counts(labels: pd.Series) -> dict[str, int]:
 def _family_counts(labels: pd.Series) -> dict[str, int]:
     counts = labels.map(attack_family).value_counts()
     return {str(name): int(count) for name, count in counts.items()}
+
+
+def write_report(frame: pd.DataFrame, directory: str) -> None:
+    """Hash the inputs and write results/audit.json."""
+    candidates = Path(directory).glob('*.csv')
+    paths = sorted(str(path) for path in candidates)
+    report = audit_flows(frame)
+    report['files'] = manifest.hash_files(paths)
+    payload = json.dumps(report, indent=2, sort_keys=True)
+    target = RESULTS_DIR / 'audit.json'
+    target.write_text('{0}\n'.format(payload), encoding='utf-8')

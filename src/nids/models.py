@@ -10,21 +10,21 @@ from sklearn.preprocessing import StandardScaler
 
 from nids.config import RANDOM_SEED
 
-EPOCHS = 15
+EPOCHS = 8
 TOLERANCE = 0.01
 MEAN = 'mean'
 LOG_LOSS = 'log_loss'
 HINGE = 'hinge'
 PCA_POWER = 2
 COMPONENTS = 20
-TREES = 20
-SAMPLE_SHARE = 0.2
+TREES = 15
+SAMPLE_SHARE = 0.15
 IMPUTE = 'impute'
 SCALE = 'scale'
 MODEL = 'model'
 BALANCED = 'balanced'
 MODEL_NAMES = ('dummy', 'logistic', 'sgd', 'pca_logistic', 'forest')
-FOLD_MODELS = ('logistic', 'sgd')
+FOLD_MODELS = ('logistic',)
 
 
 def make_pipeline(name: str, seed: int = RANDOM_SEED) -> Pipeline:

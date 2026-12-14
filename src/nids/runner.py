@@ -59,12 +59,18 @@ def run_leave_out(parts: dict, names, seeds, force: bool = False) -> list:
 def save_result(
     name: str,
     record: dict,
+    target: np.ndarray,
     predicted: np.ndarray,
     scores: np.ndarray,
 ) -> dict:
     """Write the prediction archive and the JSON record."""
     predictions = PREDICTIONS_DIR / '{0}.npz'.format(name)
-    np.savez_compressed(predictions, scores=scores, labels=predicted)
+    np.savez_compressed(
+        predictions,
+        scores=scores,
+        labels=predicted,
+        target=target,
+    )
     record['score_hash'] = manifest.hash_file(predictions)
     record['prediction_file'] = predictions.name
     target = RUNS_DIR / '{0}.json'.format(name)
@@ -81,7 +87,7 @@ def _execute(parts: dict, indices: tuple, spec: dict, force: bool) -> dict:
     record, predicted, scores = experiment.fit_and_score(parts, indices, spec)
     record['seconds'] = round(time.perf_counter() - started, 1)
     LOGGER.info('%s finished in %ss', name, record['seconds'])
-    return save_result(name, record, predicted, scores)
+    return save_result(name, record, parts['y'][indices[1]], predicted, scores)
 
 
 def _run_name(spec: dict) -> str:

@@ -1,0 +1,30 @@
+{
+  "accuracy": 0.0015582685625600845,
+  "f1": 0.0031116882790983634,
+  "family": "PortScan",
+  "metrics": {
+    "accuracy": 0.0015582685625600845,
+    "brier": 0.7135668396949768,
+    "ece": 0.8306483345679149,
+    "f1": 0.0031116882790983634,
+    "fnr": 0.9984417314374399,
+    "fp_per_10k": 0.0,
+    "fpr": 0.0,
+    "mcc": 0.0,
+    "pr_auc": null,
+    "precision": 1.0,
+    "recall": 0.0015582685625600845,
+    "roc_auc": null,
+    "threshold": 0.5,
+    "tpr_at_1pct_fpr": null
+  },
+  "model": "logistic",
+  "prediction_file": "E4_PortScan_logistic_seed42.npz",
+  "protocol": "E4",
+  "roc_auc": null,
+  "score_hash": "4934e04085ddf80ee0538087ac00e9c45b0fe0c8d746e64a4e2182b2ccb94dfe",
+  "seconds": 2.1,
+  "seed": 42,
+  "test_rows": 159151,
+  "train_rows": 484630
+}

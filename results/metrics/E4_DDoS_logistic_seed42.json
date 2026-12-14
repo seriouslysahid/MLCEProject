@@ -1,0 +1,30 @@
+{
+  "accuracy": 0.9994743647698243,
+  "f1": 0.999737113293655,
+  "family": "DDoS",
+  "metrics": {
+    "accuracy": 0.9994743647698243,
+    "brier": 0.0003875115653499961,
+    "ece": 0.0013923315991058072,
+    "f1": 0.999737113293655,
+    "fnr": 0.0005256352301756673,
+    "fp_per_10k": 0.0,
+    "fpr": 0.0,
+    "mcc": 0.0,
+    "pr_auc": null,
+    "precision": 1.0,
+    "recall": 0.9994743647698243,
+    "roc_auc": null,
+    "threshold": 0.5,
+    "tpr_at_1pct_fpr": null
+  },
+  "model": "logistic",
+  "prediction_file": "E4_DDoS_logistic_seed42.npz",
+  "protocol": "E4",
+  "roc_auc": null,
+  "score_hash": "7e62f6e465916ea914f20b604832354fe937ffe8dfbe6527b6da9ac722379699",
+  "seconds": 2.1,
+  "seed": 42,
+  "test_rows": 95123,
+  "train_rows": 500637
+}

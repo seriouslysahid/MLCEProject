@@ -42,7 +42,7 @@ def _record(
     spec: dict,
 ) -> dict:
     target = parts['y'][indices[1]]
-    return {
+    summary = {
         'protocol': spec['protocol'],
         'model': spec['model'],
         'seed': spec['seed'],
@@ -52,6 +52,10 @@ def _record(
         'f1': float(f1_score(target, predicted, zero_division=0)),
         'roc_auc': _safe_auc(target, scores),
     }
+    family = spec.get('family')
+    if family is not None:
+        summary['family'] = family
+    return summary
 
 
 def _safe_auc(target: np.ndarray, scores: np.ndarray) -> float | None:
